@@ -1,6 +1,4 @@
-# Copy to .dev.vars for local development (`npm run dev`).
-# .dev.vars is gitignored. In production these live as Worker secrets.
+# Private local owner credentials. Never commit .dev.vars.
 HUCKLEBERRY_EMAIL="you@example.com"
 HUCKLEBERRY_PASSWORD="your-huckleberry-password"
-HUCKLEBERRY_TIMEZONE="America/Sao_Paulo"
-MCP_AUTH_TOKEN="generate-a-long-random-string"
+HUCKLEBERRY_TIMEZONE="America/Vancouver"

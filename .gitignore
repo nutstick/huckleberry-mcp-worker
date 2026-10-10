@@ -11,3 +11,6 @@ dist/
 .DS_Store
 .mcp-token
 .mcp-url-token
+
+# Local browser verification artifacts
+.playwright-cli/

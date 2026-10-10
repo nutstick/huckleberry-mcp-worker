@@ -15,6 +15,7 @@ export function registerGrowthTools(server: McpServer, hb: Huckleberry) {
   server.registerTool(
     "log_growth",
     {
+      _meta: { securitySchemes: [{ type: "oauth2", scopes: ["huckleberry"] }] },
       description:
         "Log growth measurements. At least one of weight, height or head is required. " +
         "Supports retroactive logging via the timestamp argument.",
@@ -97,6 +98,7 @@ export function registerGrowthTools(server: McpServer, hb: Huckleberry) {
   server.registerTool(
     "get_latest_growth",
     {
+      _meta: { securitySchemes: [{ type: "oauth2", scopes: ["huckleberry"] }] },
       description: "Get the most recent growth measurements for a child.",
       inputSchema: z.object({ child_uid: z.string() }),
     },
@@ -128,6 +130,7 @@ export function registerGrowthTools(server: McpServer, hb: Huckleberry) {
   server.registerTool(
     "get_growth_history",
     {
+      _meta: { securitySchemes: [{ type: "oauth2", scopes: ["huckleberry"] }] },
       description:
         "Get growth measurement history for a child. Dates are YYYY-MM-DD and inclusive on both ends; " +
         "start_date defaults to 30 days ago and end_date to now.",

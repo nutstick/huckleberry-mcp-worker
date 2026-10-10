@@ -9,6 +9,7 @@ export function registerSleepTools(server: McpServer, hb: Huckleberry) {
   server.registerTool(
     "log_sleep",
     {
+      _meta: { securitySchemes: [{ type: "oauth2", scopes: ["huckleberry"] }] },
       description:
         "Directly log a completed sleep session without using the timer. " +
         "Useful for retroactive logging or importing sleep data. " +
@@ -89,6 +90,7 @@ export function registerSleepTools(server: McpServer, hb: Huckleberry) {
   server.registerTool(
     "start_sleep",
     {
+      _meta: { securitySchemes: [{ type: "oauth2", scopes: ["huckleberry"] }] },
       description:
         "Begin a sleep tracking session (starts the timer for this child).",
       inputSchema: z.object({ child_uid: z.string() }),
@@ -121,6 +123,7 @@ export function registerSleepTools(server: McpServer, hb: Huckleberry) {
   server.registerTool(
     "pause_sleep",
     {
+      _meta: { securitySchemes: [{ type: "oauth2", scopes: ["huckleberry"] }] },
       description: "Pause an active, running sleep tracking session.",
       inputSchema: z.object({ child_uid: z.string() }),
     },
@@ -159,6 +162,7 @@ export function registerSleepTools(server: McpServer, hb: Huckleberry) {
   server.registerTool(
     "resume_sleep",
     {
+      _meta: { securitySchemes: [{ type: "oauth2", scopes: ["huckleberry"] }] },
       description: "Resume a paused sleep tracking session.",
       inputSchema: z.object({ child_uid: z.string() }),
     },
@@ -196,6 +200,7 @@ export function registerSleepTools(server: McpServer, hb: Huckleberry) {
   server.registerTool(
     "complete_sleep",
     {
+      _meta: { securitySchemes: [{ type: "oauth2", scopes: ["huckleberry"] }] },
       description:
         "Complete the active sleep session and save it to the child's history.",
       inputSchema: z.object({ child_uid: z.string() }),
@@ -279,6 +284,7 @@ export function registerSleepTools(server: McpServer, hb: Huckleberry) {
   server.registerTool(
     "cancel_sleep",
     {
+      _meta: { securitySchemes: [{ type: "oauth2", scopes: ["huckleberry"] }] },
       description:
         "Cancel the active sleep session and discard it (nothing is saved to history).",
       inputSchema: z.object({ child_uid: z.string() }),
@@ -311,6 +317,7 @@ export function registerSleepTools(server: McpServer, hb: Huckleberry) {
   server.registerTool(
     "get_sleep_history",
     {
+      _meta: { securitySchemes: [{ type: "oauth2", scopes: ["huckleberry"] }] },
       description:
         "Get sleep history for a child. Dates are YYYY-MM-DD and inclusive on both ends; " +
         "start_date defaults to 7 days ago and end_date to now.",

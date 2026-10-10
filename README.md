@@ -58,93 +58,42 @@ solids. Without them a solids record is an empty row, indistinguishable from a
 zero-length nursing session — which is exactly how a perfectly good record gets
 mistaken for a missing one.
 
-## Setup
+## OAuth setup
 
-Requires Node 18+ and a Cloudflare account.
+This deployment uses Cloudflare's OAuth 2.1 provider and accepts only owner-approved OAuth tokens. Static header tokens and `/mcp/<token>` URLs no longer authenticate requests.
 
-```bash
-npm install
-npx wrangler login
+Install dependencies with `npm install`. Production requires the `OAUTH_KV` namespace and `AUTH_RATE_LIMIT` / `LOGIN_RATE_LIMIT` bindings in `wrangler.jsonc`. `OAUTH_ORIGIN` is the canonical HTTPS origin; issuers and audiences are bound to that domain. Workers.dev and preview URLs are disabled.
+
+Set encrypted Worker secrets for `HUCKLEBERRY_EMAIL`, `HUCKLEBERRY_PASSWORD`, and `HUCKLEBERRY_TIMEZONE`. Do not upload old `MCP_AUTH_TOKEN` or `MCP_URL_TOKEN` values for a new deployment.
+
+Run `npm run deploy`.
+
+### Connect ChatGPT
+
+Use ChatGPT on the web → Plugins → plus → Add custom MCP server:
+
+- Server URL: `https://huckleberry-mcp.nutstick.dev/mcp`
+- Authentication: **OAuth**
+- Use CIMD when offered. Dynamic client registration is also supported. No manually configured client secret is needed for the public-client PKCE flow.
+
+When connecting, sign in on the Huckleberry authorization page with the email/password configured for this private Worker. Review the client identity and redirect destination, then approve access to read and manage records. The Worker verifies the submitted credentials against its configured owner credentials; it does not allow other Huckleberry accounts to sign in. Credentials are never included in redirects, grants, or token responses.
+
+Issued access tokens expire after one hour. Refresh grants expire after 30 days. Changing the configured owner email/password invalidates existing access at the MCP handler. OAuth discovery, PKCE S256, exact registered redirect validation, browser-bound consent, refresh, and revocation are handled by `@cloudflare/workers-oauth-provider`. Tokens are still bearer credentials: keep them private. Rate limits protect sign-in and registration on a per-IP, per-Cloudflare-location basis; they are not a globally exact quota.
+
+The shared `huckleberry` scope grants all 24 tools, including permanent deletion. Check the requested client before granting consent.
+
+### Local development and verification
+
+Copy `.dev.vars.example` to `.dev.vars` and fill in the owner credentials. The file is gitignored; use owner-only permissions. Run:
+
+```sh
+npx wrangler dev --local --config wrangler.local.jsonc
+node scripts/verify-oauth.mjs http://localhost:8787
 ```
 
-Set the secrets — they are stored encrypted by Cloudflare and never live in the
-repository:
+The verification script registers a temporary OAuth client, exercises sign-in with the local owner credentials, checks invalid redirects, CSRF/cookie binding, incorrect passwords, wrong PKCE, tools, read-only Huckleberry access, refresh and revocation. It never writes or deletes Huckleberry records and revokes its test grant. The registered test client expires automatically.
 
-```bash
-npx wrangler secret put HUCKLEBERRY_EMAIL
-npx wrangler secret put HUCKLEBERRY_PASSWORD
-npx wrangler secret put MCP_AUTH_TOKEN     # a long random string you generate
-npx wrangler secret put HUCKLEBERRY_TIMEZONE   # e.g. America/Sao_Paulo
-```
-
-`HUCKLEBERRY_TIMEZONE` defaults to `America/New_York`. It decides how naive
-datetimes like `"2026-08-17T15:47:00"` are interpreted, so setting it correctly
-matters.
-
-Deploy:
-
-```bash
-npm run deploy
-```
-
-## Authentication
-
-The Worker URL is public, and the server holds credentials to a child's health
-record, so every request must carry the bearer token:
-
-```
-Authorization: Bearer <MCP_AUTH_TOKEN>
-```
-
-Requests without a valid token get a 401 before any Huckleberry call is made.
-Generate a token with something like `openssl rand -base64 32`.
-
-### Clients that cannot send headers
-
-Some MCP clients accept only a URL — claude.ai custom connectors, for one, take
-a URL and optional OAuth credentials with no field for `Authorization`. For
-those, the server also accepts the token as the last path segment:
-
-```
-POST https://<your-worker>.workers.dev/mcp/<MCP_URL_TOKEN>
-```
-
-`MCP_URL_TOKEN` is a **separate** secret from `MCP_AUTH_TOKEN`, and deliberately
-so: request paths end up in access logs, browser history, and referrers in a way
-headers do not. Keeping them apart means a leak through a URL does not
-compromise the header credential, and either can be rotated on its own. If
-`MCP_URL_TOKEN` is unset the route falls back to `MCP_AUTH_TOKEN`, which is
-convenient but gives up that separation.
-
-```bash
-npx wrangler secret put MCP_URL_TOKEN
-```
-
-Prefer the header route wherever the client supports it.
-
-## Client configuration
-
-For Claude Code:
-
-```bash
-claude mcp add --transport http huckleberry https://<your-worker>.workers.dev/mcp \
-  --header "Authorization: Bearer <MCP_AUTH_TOKEN>"
-```
-
-## Local development
-
-```bash
-cp .dev.vars.example .dev.vars   # then fill it in; .dev.vars is gitignored
-npm run dev
-```
-
-```bash
-curl -X POST http://localhost:8787/mcp \
-  -H "Authorization: Bearer $TOKEN" \
-  -H 'Content-Type: application/json' \
-  -H 'Accept: application/json, text/event-stream' \
-  -d '{"jsonrpc":"2.0","id":1,"method":"tools/list","params":{}}'
-```
+For live verification, pass the production origin to the same script. This sends the locally saved credentials to your own Worker's HTTPS authorization page, just as browser sign-in does; run it only for a trusted endpoint.
 
 ## Design notes
 

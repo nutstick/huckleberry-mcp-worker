@@ -18,6 +18,7 @@ export function registerDiaperTools(server: McpServer, hb: Huckleberry) {
   server.registerTool(
     "log_diaper",
     {
+      _meta: { securitySchemes: [{ type: "oauth2", scopes: ["huckleberry"] }] },
       description:
         "Log a diaper change. Supports retroactive logging via the timestamp argument.",
       inputSchema: z.object({
@@ -114,6 +115,7 @@ export function registerDiaperTools(server: McpServer, hb: Huckleberry) {
   server.registerTool(
     "get_diaper_history",
     {
+      _meta: { securitySchemes: [{ type: "oauth2", scopes: ["huckleberry"] }] },
       description:
         "Get diaper change history for a child. Dates are YYYY-MM-DD and inclusive on both ends; " +
         "start_date defaults to 7 days ago and end_date to now.",

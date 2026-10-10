@@ -11,6 +11,7 @@ export function registerFeedingTools(server: McpServer, hb: Huckleberry) {
   server.registerTool(
     "log_bottle_feeding",
     {
+      _meta: { securitySchemes: [{ type: "oauth2", scopes: ["huckleberry"] }] },
       description:
         "Log a bottle feeding. Supports retroactive logging via the timestamp argument.",
       inputSchema: z.object({
@@ -72,6 +73,7 @@ export function registerFeedingTools(server: McpServer, hb: Huckleberry) {
   server.registerTool(
     "log_breastfeeding",
     {
+      _meta: { securitySchemes: [{ type: "oauth2", scopes: ["huckleberry"] }] },
       description:
         "Directly log a completed breastfeeding session without using the timer. " +
         "Durations are in MINUTES. Provide either end_time (with last_side) or " +
@@ -180,6 +182,7 @@ export function registerFeedingTools(server: McpServer, hb: Huckleberry) {
   server.registerTool(
     "start_breastfeeding",
     {
+      _meta: { securitySchemes: [{ type: "oauth2", scopes: ["huckleberry"] }] },
       description: "Begin a breastfeeding timer on the given side.",
       inputSchema: z.object({ child_uid: z.string(), side: SIDE }),
     },
@@ -216,6 +219,7 @@ export function registerFeedingTools(server: McpServer, hb: Huckleberry) {
   server.registerTool(
     "pause_feeding",
     {
+      _meta: { securitySchemes: [{ type: "oauth2", scopes: ["huckleberry"] }] },
       description: "Pause an active, running feeding session.",
       inputSchema: z.object({ child_uid: z.string() }),
     },
@@ -266,6 +270,7 @@ export function registerFeedingTools(server: McpServer, hb: Huckleberry) {
   server.registerTool(
     "resume_feeding",
     {
+      _meta: { securitySchemes: [{ type: "oauth2", scopes: ["huckleberry"] }] },
       description:
         "Resume a paused feeding session, optionally on a specific side.",
       inputSchema: z.object({
@@ -312,6 +317,7 @@ export function registerFeedingTools(server: McpServer, hb: Huckleberry) {
   server.registerTool(
     "switch_feeding_side",
     {
+      _meta: { securitySchemes: [{ type: "oauth2", scopes: ["huckleberry"] }] },
       description:
         "Switch the active breast during a feeding session (left <-> right).",
       inputSchema: z.object({ child_uid: z.string() }),
@@ -364,6 +370,7 @@ export function registerFeedingTools(server: McpServer, hb: Huckleberry) {
   server.registerTool(
     "complete_feeding",
     {
+      _meta: { securitySchemes: [{ type: "oauth2", scopes: ["huckleberry"] }] },
       description:
         "Complete the active feeding session and save it to the child's history.",
       inputSchema: z.object({ child_uid: z.string() }),
@@ -452,6 +459,7 @@ export function registerFeedingTools(server: McpServer, hb: Huckleberry) {
   server.registerTool(
     "cancel_feeding",
     {
+      _meta: { securitySchemes: [{ type: "oauth2", scopes: ["huckleberry"] }] },
       description:
         "Cancel the active feeding session and discard it (nothing is saved).",
       inputSchema: z.object({ child_uid: z.string() }),
@@ -487,6 +495,7 @@ export function registerFeedingTools(server: McpServer, hb: Huckleberry) {
   server.registerTool(
     "get_feeding_history",
     {
+      _meta: { securitySchemes: [{ type: "oauth2", scopes: ["huckleberry"] }] },
       description:
         "Get feeding history for a child. Dates are YYYY-MM-DD and inclusive on both ends; " +
         "start_date defaults to 7 days ago and end_date to now.",

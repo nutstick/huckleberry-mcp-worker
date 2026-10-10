@@ -21,6 +21,7 @@ import {
   escapeFieldPathSegment,
 } from "./firestore";
 import { dateToTimestamp, endDateToTimestamp, offsetMinutes } from "./tz";
+import { isSafeDocumentId, parseRecordId, recordPath } from './record-id';
 
 export { DELETE_FIELD, dbl, Dbl };
 
@@ -213,15 +214,18 @@ export class Huckleberry {
     childUid: string,
     recordId: string,
   ): Promise<void> {
+    const {documentId,entryKey} = parseRecordId(recordId);
+    if (!isSafeDocumentId(childUid) || !Object.hasOwn(TRACKERS,type)) throw new Error('Invalid record path');
     const { collection, sub } = TRACKERS[type];
+    const path = recordPath(collection,childUid,sub,documentId);
+    await this.validateChild(childUid);
 
-    if (recordId.includes("#")) {
-      const [docId, entryKey] = recordId.split("#");
-      await this.db.updateDoc(`${collection}/${childUid}/${sub}/${docId}`, {
+    if (entryKey !== undefined) {
+      await this.db.updateDoc(path, {
         [`data.${escapeFieldPathSegment(entryKey)}`]: DELETE_FIELD,
       });
     } else {
-      await this.db.deleteDoc(`${collection}/${childUid}/${sub}/${recordId}`);
+      await this.db.deleteDoc(path);
     }
 
     await this.refreshLastPointer(type, childUid);
