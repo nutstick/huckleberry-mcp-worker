@@ -68,11 +68,11 @@ export const authHandler = {
         // no-referrer makes native form POSTs send Origin: null in browsers.
         // Keep the same-origin POST verifiable without leaking OAuth query data cross-origin.
         consent.headers.set('Referrer-Policy','same-origin');
-        // Chromium also applies form-action to the POST's redirect chain.
-        // Permit only the origin of the callback already validated by OAuth.
-        const callbackOrigin = new URL(details.redirectUri).origin;
-        const callbackSource = callbackOrigin === 'null' ? new URL(details.redirectUri).protocol : callbackOrigin;
-        consent.headers.set('Content-Security-Policy',`default-src 'none'; style-src 'unsafe-inline'; form-action 'self' ${callbackSource}; frame-ancestors 'none'; base-uri 'none'`);
+        // Do not set form-action: browsers apply it to every callback redirect,
+        // including client-controlled hops and desktop app schemes. The form
+        // posts locally; OAuth validates the exact callback and binds consent
+        // to this browser, and the POST handler additionally checks Origin.
+        consent.headers.set('Content-Security-Policy',"default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'");
         return new Response(page(details,consent.handle),{headers:consent.headers});
       }
       if (request.method !== 'POST') return fail('Method not allowed',405,'method_not_allowed');

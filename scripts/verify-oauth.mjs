@@ -45,7 +45,7 @@ async function main() {
   assert.equal(page.headers.get('X-Frame-Options'),'DENY');
   assert.equal(page.headers.get('Referrer-Policy'),'same-origin');
   assert.match(page.headers.get('Content-Security-Policy'),/frame-ancestors 'none'/);
-  assert.ok(page.headers.get('Content-Security-Policy').includes("form-action 'self' https://chatgpt.com;"));
+  assert.ok(!page.headers.get('Content-Security-Policy').includes('form-action'));
   const html=await page.text();
   assert.ok(!html.includes('<script>alert(1)</script>'));
   assert.ok(html.includes('&#60;script&#62;'));
