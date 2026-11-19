@@ -23,7 +23,7 @@ await assert.rejects(hb.deleteRecord('constructor','child-test','record-test'));
 assert.equal(mutations.length,0);assert.equal(checks,0,'Invalid inputs must fail before source access');
 await assert.rejects(hb.deleteRecord('sleep','not-owned','record-test'),/Invalid child_uid/);
 assert.equal(mutations.length,0);
-const collections={sleep:['sleep','intervals'],feed:['feed','intervals'],diaper:['diaper','intervals'],growth:['health','data']};
+const collections={sleep:['sleep','intervals'],feed:['feed','intervals'],pump:['pump','intervals'],diaper:['diaper','intervals'],growth:['health','data']};
 for(const [type,[collection,sub]] of Object.entries(collections)){
  await handler(schema.parse({child_uid:'child-test',type,interval_id:'1786799661021-e949'}));
  const last=mutations.at(-1);assert.equal(last.method,'DELETE');assert.equal(last.path,`${collection}/child-test/${sub}/1786799661021-e949`);

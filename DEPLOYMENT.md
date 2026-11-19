@@ -4,7 +4,7 @@ Canonical origin: `https://huckleberry-mcp.nutstick.dev`.
 
 MCP URL: `https://huckleberry-mcp.nutstick.dev/mcp`.
 
-Connect ChatGPT using **OAuth**, with CIMD or dynamic client registration. Sign in using the configured Huckleberry owner's credentials and approve the requesting client. All 24 tools are available after consent. Legacy static tokens and URL tokens are disabled.
+Connect ChatGPT using **OAuth**, with CIMD or dynamic client registration. Sign in using the configured Huckleberry owner's credentials and approve the requesting client. All 27 tools are available after consent. Legacy static tokens and URL tokens are disabled.
 
 The existing Huckleberry encrypted secrets remain in Cloudflare. OAuth uses a separate `OAUTH_KV` namespace and rate-limit bindings. No new provider secret is required.
 

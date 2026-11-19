@@ -16,19 +16,21 @@ client to log a nap.
 
 ## Tools
 
-All 23 tools from the Python server are implemented, plus `delete_record`.
+All 23 tools from the Python server are implemented, plus pumping tools
+(`get_pump_history`, `log_pump`, `update_pump`) and `delete_record`.
 
 | Area | Tools |
 | --- | --- |
 | Children | `list_children`, `get_child_name` |
 | Sleep | `log_sleep`, `start_sleep`, `pause_sleep`, `resume_sleep`, `complete_sleep`, `cancel_sleep`, `get_sleep_history` |
 | Feeding | `log_breastfeeding`, `log_bottle_feeding`, `start_breastfeeding`, `pause_feeding`, `resume_feeding`, `switch_feeding_side`, `complete_feeding`, `cancel_feeding`, `get_feeding_history` |
+| Pump | `get_pump_history`, `log_pump`, `update_pump` |
 | Diaper | `log_diaper`, `get_diaper_history` |
 | Growth | `log_growth`, `get_latest_growth`, `get_growth_history` |
 | Records | `delete_record` |
 
 Every history tool reports each record's `interval_id`, which is what
-`delete_record` takes.
+`update_pump` and `delete_record` take.
 
 ## Fixes relative to the Python server
 
@@ -80,7 +82,7 @@ When connecting, sign in on the Huckleberry authorization page with the email/pa
 
 Issued access tokens expire after one hour. Refresh grants expire after 30 days. Changing the configured owner email/password invalidates existing access at the MCP handler. OAuth discovery, PKCE S256, exact registered redirect validation, browser-bound consent, refresh, and revocation are handled by `@cloudflare/workers-oauth-provider`. Tokens are still bearer credentials: keep them private. Rate limits protect sign-in and registration on a per-IP, per-Cloudflare-location basis; they are not a globally exact quota.
 
-The shared `huckleberry` scope grants all 24 tools, including permanent deletion. Check the requested client before granting consent.
+The shared `huckleberry` scope grants all 27 tools, including permanent deletion. Check the requested client before granting consent.
 
 ### Local development and verification
 

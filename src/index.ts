@@ -16,6 +16,7 @@ import { Huckleberry } from "./huckleberry";
 import { registerChildrenTools } from "./tools/children";
 import { registerSleepTools } from "./tools/sleep";
 import { registerFeedingTools } from "./tools/feeding";
+import { registerPumpTools } from "./tools/pump";
 import { registerDiaperTools } from "./tools/diaper";
 import { registerGrowthTools } from "./tools/growth";
 import { registerRecordTools } from "./tools/records";
@@ -42,6 +43,7 @@ function buildServer(env: Env): McpServer {
   registerChildrenTools(server, hb);
   registerSleepTools(server, hb);
   registerFeedingTools(server, hb);
+  registerPumpTools(server, hb);
   registerDiaperTools(server, hb);
   registerGrowthTools(server, hb);
   registerRecordTools(server, hb);
