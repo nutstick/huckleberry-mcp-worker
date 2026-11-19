@@ -63,7 +63,7 @@ async function main() {
   assert.equal((await form(discovery.token_endpoint,{...exchange,resource:'https://attacker.invalid/mcp'})).status,400);
   const tokenResponse=await form(discovery.token_endpoint,exchange);assert.equal(tokenResponse.status,200);
   const tokens=await tokenResponse.json();assert.equal(tokens.expires_in,3600);assert.ok(tokens.refresh_token);
-  const listed=await rpc(tokens.access_token);assert.equal(listed.status,200);assert.equal(listed.data.result.tools.length,24);
+  const listed=await rpc(tokens.access_token);assert.equal(listed.status,200);assert.equal(listed.data.result.tools.length,27);
   assert.ok(listed.data.result.tools.every(t=>t._meta.securitySchemes[0].type==='oauth2'));
   const profiles=await rpc(tokens.access_token,'tools/call',{name:'list_children',arguments:{}});
   assert.ok(profiles.data.result && !profiles.data.result.isError,'Huckleberry read failed');
@@ -74,6 +74,6 @@ async function main() {
   assert.equal((await request('/mcp',{headers:{Authorization:'Bearer '+fresh.access_token}})).status,401);
   assert.equal((await form(discovery.token_endpoint,exchange)).status,400);
   assert.equal((await form(discovery.token_endpoint,{grant_type:'refresh_token',client_id:client.client_id,refresh_token:fresh.refresh_token,resource})).status,400);
-  console.log(`PASS: OAuth discovery and CIMD, old-token rejection, exact redirects, CSRF/browser binding, owner-only login, PKCE, single-use codes, 24 tools, Huckleberry read (${children.length} profile(s)), refresh and revocation.`);
+  console.log(`PASS: OAuth discovery and CIMD, old-token rejection, exact redirects, CSRF/browser binding, owner-only login, PKCE, single-use codes, 27 tools, Huckleberry read (${children.length} profile(s)), refresh and revocation.`);
 }
 main().catch(error=>{let message=error.stack;for(const value of Object.values(env)) if(value) message=message.replaceAll(value,'[redacted]');console.error(message);process.exitCode=1;});

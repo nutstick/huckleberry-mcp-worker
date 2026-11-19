@@ -88,6 +88,58 @@ export function decodeFields(
 }
 
 /**
+ * Split a Firestore dotted field path into unescaped segment names, respecting
+ * backtick-quoted segments produced by `escapeFieldPathSegment`.
+ */
+export function splitFieldPath(path: string): string[] {
+  const segments: string[] = [];
+  let i = 0;
+
+  while (i < path.length) {
+    if (path[i] === "`") {
+      i++;
+      let seg = "";
+      let closed = false;
+      while (i < path.length) {
+        if (path[i] === "\\" && i + 1 < path.length) {
+          seg += path[i + 1];
+          i += 2;
+        } else if (path[i] === "`") {
+          i++;
+          closed = true;
+          break;
+        } else {
+          seg += path[i];
+          i++;
+        }
+      }
+      if (!closed) {
+        throw new Error(`Unterminated backtick in field path: ${path}`);
+      }
+      segments.push(seg);
+      if (i < path.length) {
+        if (path[i] !== ".") {
+          throw new Error(
+            `Expected '.' after quoted segment in field path: ${path}`,
+          );
+        }
+        i++;
+      }
+    } else {
+      const dot = path.indexOf(".", i);
+      if (dot === -1) {
+        segments.push(path.slice(i));
+        break;
+      }
+      segments.push(path.slice(i, dot));
+      i = dot + 1;
+    }
+  }
+
+  return segments;
+}
+
+/**
  * Expand dotted update paths ("timer.paused") into the nested document body
  * Firestore expects, dropping any path marked for deletion. A deleted path is
  * still listed in the update mask, which is how the REST API spells
@@ -96,17 +148,17 @@ export function decodeFields(
 function buildNestedFields(
   updates: Record<string, FieldValue | typeof DELETE_FIELD>,
 ): Record<string, unknown> {
-  const root: Record<string, any> = {};
+  const root: Record<string, any> = Object.create(null);
 
   for (const [path, value] of Object.entries(updates)) {
     if (value === DELETE_FIELD) continue;
 
-    const segments = path.split(".");
+    const segments = splitFieldPath(path);
     let cursor = root;
 
     for (let i = 0; i < segments.length - 1; i++) {
       const seg = segments[i];
-      if (!(seg in cursor)) cursor[seg] = {};
+      if (!(seg in cursor)) cursor[seg] = Object.create(null);
       cursor = cursor[seg];
     }
     cursor[segments[segments.length - 1]] = value;

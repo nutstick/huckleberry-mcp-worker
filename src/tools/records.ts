@@ -12,14 +12,14 @@ export function registerRecordTools(server: McpServer, hb: Huckleberry) {
       description:
         "Permanently delete one logged record. Pass the interval_id reported by " +
         "the matching history tool (get_sleep_history, get_feeding_history, " +
-        "get_diaper_history, get_growth_history). This cannot be undone, so " +
+        "get_pump_history, get_diaper_history, get_growth_history). This cannot be undone, so " +
         "confirm the record with a history query before deleting it.",
       inputSchema: z.object({
         child_uid: z.string().refine(isSafeDocumentId,'Invalid child ID'),
         type: z
-          .enum(["sleep", "feed", "diaper", "growth"])
+          .enum(["sleep", "feed", "pump", "diaper", "growth"])
           .describe(
-            "Which tracker the record belongs to. Bottle and breastfeeding records are both 'feed'.",
+            "Which tracker the record belongs to. Bottle and breastfeeding records are both 'feed'; pumping records are 'pump'.",
           ),
         interval_id: z
           .string()

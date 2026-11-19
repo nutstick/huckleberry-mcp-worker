@@ -6,6 +6,7 @@
  *   childs/{childUid}                -> profile
  *   sleep/{childUid}                 -> { timer, prefs }, intervals/{id}
  *   feed/{childUid}                  -> { timer, prefs }, intervals/{id}
+ *   pump/{childUid}                  -> { timer, prefs }, intervals/{id}
  *   diaper/{childUid}                -> { prefs },        intervals/{id}
  *   health/{childUid}                -> { prefs },        data/{id}
  *
@@ -239,7 +240,7 @@ export class Huckleberry {
    * Batched entries carry no top-level `start` and so cannot win this query;
    * the pointer is a convenience, not the source of truth.
    */
-  private async refreshLastPointer(
+  async refreshLastPointer(
     type: TrackerType,
     childUid: string,
   ): Promise<void> {
@@ -299,6 +300,25 @@ export class Huckleberry {
       return;
     }
 
+    if (type === "pump") {
+      const lastPump: Record<string, unknown> = {
+        start: dbl(start),
+        entryMode: (last.entryMode as string) ?? "leftright",
+        leftAmount: dbl(Number(last.leftAmount ?? 0)),
+        rightAmount: dbl(Number(last.rightAmount ?? 0)),
+        units: (last.units as string) ?? "oz",
+        offset,
+      };
+      if (last.duration != null) {
+        lastPump.duration = dbl(Number(last.duration));
+      }
+      await this.db.updateDoc(path, {
+        "prefs.lastPump": lastPump,
+        ...stamps,
+      });
+      return;
+    }
+
     // feed: bottle and nursing keep separate pointers.
     if (last.mode === "bottle") {
       await this.db.updateDoc(path, {
@@ -340,6 +360,7 @@ export class Huckleberry {
 export const TRACKERS = {
   sleep: { collection: "sleep", sub: "intervals" },
   feed: { collection: "feed", sub: "intervals" },
+  pump: { collection: "pump", sub: "intervals" },
   diaper: { collection: "diaper", sub: "intervals" },
   growth: { collection: "health", sub: "data" },
 } as const;
